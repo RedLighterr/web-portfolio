@@ -2,6 +2,25 @@
 
 Proje ilerleme günlüğü. En yeni kayıt en üstte. Her task tamamlandığında buraya bir madde eklenir.
 
+## 2026-12-29 — Onaylı tasarım GitHub Pages sürümünde koda geçti
+
+Kullanıcı "başla" dedi; önce `../redlighterr.github.io` (statik sürüm). Bu repoda kod değişmedi, Faz 2 oradaki bileşenlerden uyarlanacak.
+- 8 sayfa, TR + EN, açık/koyu tema; proje ve yazı detayları kendi adresinde. Form ve özel alan girişi yok (sunucu yok), telsiz fotoğrafı dosya bekliyor.
+- **CV butonu**: hakkımda sayfasında `cv_tr.pdf` / `cv_en.pdf`. Kullanıcının CV'lerinden telefon numarası ve `tel:` bağlantısı dosyanın içinden silindi; test numaranın geri gelmesini engeller.
+- **Geniş ekran**: menü, spektrum, blog bandı ve footer da 1280px'lik sütunda kalır; kenarlar boş.
+- **Paylaşım görseli:** `og-tr.png` / `og-en.png` (1200×630, koyu telsiz ekranı), tasarım Artifact'te onaylandı; kök adres dahil bütün sayfalarda.
+- **`sitemap.xml`** (derlemede sayfa listesinden üretilir) ve `robots.txt`.
+- Hepsi yayında: https://redlighterr.github.io
+- Lint, 41 test ve derleme geçti; gerçek tarayıcıda 320–1920px arası 12 genişlikte taşma ve konsol hatası yok, etkileşimler denendi.
+
+## 2026-12-29 — Faz 1: tasarım içeriği CV'ye göre dolduruldu, tasarım tarayıcıda incelendi
+
+Kullanıcının TR/EN CV'lerine göre [Artifact](https://claude.ai/artifact/2WrGreB9EbjLaKeJF798h3)'te ana sayfa, hakkımda ve projeler (12 ekran) güncellendi; koda bir şey geçmedi.
+- **Hakkımda:** deneyim, eğitim, kulüp görevi, diller ve etkinlikler dolduruldu. CV'de olmayan etkinlik yılları (2025, 2025, 2023) GitHub commit tarihlerinden alındı, kullanıcı doğruladı.
+- **Projeler:** Knoll ve QuadCore eklendi; ana sayfa listesinde Hastaneye Yetiş ile Sentor Ignition'ın yerini aldılar (ikisi de Projeler sayfasında duruyor).
+- Telefon ve e-posta hiçbir ekrana yazılmadı.
+- Tarayıcı kontrolü (320–1920px): hakkımda teknoloji tablosunun mobil taşması tasarımda düzeltildi. Menünün 640px'teki taşması duruyor (TODO Faz 2).
+
 ## 2026-12-29 — Faz 1: görsel kimlik onaylandı, public sayfa tasarımları onaylandı
 
 Kullanıcı kararı: turuncu vurgu, normal gövde fontu, logo **MF** (MFY yerine). Kararlar `TODO.md` "Tasarım kararları"nda. Public sayfa tasarımlarını da onayladı, ama koda şimdilik geçilmemesini istedi; koda hiçbir şey geçmedi.

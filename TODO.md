@@ -43,7 +43,7 @@ Görsel yön: telsiz ekranı / piksel LCD (ayrıntı Faz 1 notunda). Kullanıcı
 
 Karar verilince yukarıya tarihle taşı.
 
-- [ ] OG görseli — Faz 1 tasarımda
+- [ ] OG görseli — tasarım onaylı, Pages reposunda `public/og-tr.png`, `og-en.png`; buraya taşınacak
 - [ ] Hosting: sunucu, alan adı, TLS sonlandırma (Caddy / Cloudflare / ortak sunucu), yedekleme — Faz 4'e ertelendi (2026-10-17)
 
 ## Faz 0 — İskelet (referanstan uyarlanır, tasarım gerektirmez)
@@ -70,7 +70,7 @@ Frontend ve backend iskeleti (2026-10-17) ve Keycloak (2026-12-29) tamamlandı (
 > - **Motifler:** üstte durum satırı (frekans, mod, pil), spektrum çubukları, altında akan şelale (waterfall), sinyali gösteren üçgen işaretçi, Mors koduyla isim.
 > - **Hareket:** kademeli (`steps()`), yumuşak geçiş yok; `prefers-reduced-motion` ile kapanır.
 
-- [ ] Tasarımdaki boş yerlerin gerçek içeriği (kullanıcıdan): deneyim, üniversite ve yıllar, etkinlik yılları, telsizin fotoğrafı, CV PDF'i
+- [ ] Tasarımın kalan içeriği (kullanıcıdan): telsizin fotoğrafı. (Public CV PDF'leri hazır: Pages reposunda `public/cv_tr.pdf`, `cv_en.pdf`, telefonsuz)
 - [ ] Özel alan tasarımı: giriş, detaylı CV, NDA proje detayı, indirmeler, "erişim yok" ekranı
 - [ ] WebGL demo oynatıcısı: kapak → "oynat", iframe, tam ekran, mobil uyarısı
 - [ ] Admin paneli tasarımı: kabuk + içerik düzenleme formları (TR/EN alanları), demo yükleme, proje izinleri ekranı, yayınla ekranı
@@ -78,7 +78,7 @@ Frontend ve backend iskeleti (2026-10-17) ve Keycloak (2026-12-29) tamamlandı (
 
 ## Faz 2 — Frontend (mock veriyle)
 
-- [ ] Public sayfalar + dil seçici + SEO head yönetimi — tasarım **onaylandı** (2026-12-29, [Artifact](https://claude.ai/artifact/2WrGreB9EbjLaKeJF798h3) "Site" sayfası). **Kullanıcı "başla" demeden koda geçilmez.** İlk adım: `theme.css` renkleri, "MF LCD" fontu, MF logosu
+- [ ] Public sayfalar + dil seçici + SEO head yönetimi — tasarım **onaylandı** (2026-12-29, [Artifact](https://claude.ai/artifact/2WrGreB9EbjLaKeJF798h3) "Site" sayfası). **Kullanıcı "başla" demeden koda geçilmez.** İlk adım: `theme.css` renkleri, "MF LCD" fontu, MF logosu. Tasarım 2026-12-29'da `../redlighterr.github.io` reposunda koda geçti; bileşen ve stilleri oradan uyarla (640px'teki menü taşması orada çözüldü: ≤1024px'te küçük sekme fontu)
 - [ ] Özel alan sayfaları (gerçekçi kişisel veri içermeyen mock)
 - [ ] Admin paneli sayfaları (lazy chunk)
 - [ ] Markdown render (sanitize, ham HTML kapalı) + kod vurgulama (CSP uyumlu)
@@ -98,7 +98,7 @@ Frontend ve backend iskeleti (2026-10-17) ve Keycloak (2026-12-29) tamamlandı (
 
 - [ ] Hosting/alan adı/TLS kararı (açık karar), prod `.env`, Keycloak prod realm + kalıcı admin + OTP
 - [ ] Cloudflare Turnstile prod anahtarları (alan adına bağlı), gizlilik metni
-- [ ] `sitemap.xml`, `robots.txt`, OG görselleri, Search Console
+- [ ] `sitemap.xml`, `robots.txt` (Pages reposunda hazır), OG görselleri, Search Console
 - [ ] Yedekleme (Postgres + `media-data`) ve geri alma adımları
 - [ ] Yayına alma rehberi (`docs/LOCAL_YAYINA_ALMA.md`, gitignore'da)
 
