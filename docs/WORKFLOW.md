@@ -1,6 +1,6 @@
 # Workflow
 
-> **Durum (2026-10-17):** iskelet kurulu; Keycloak ve prerender servisleri henüz compose'da yok (bkz. [../TODO.md](../TODO.md) Faz 0 "Kalanlar"). SDK-Infrastructure-Dashboard'ın dev ortamı aynı portları kullanır — ikisi aynı anda çalışmaz.
+> **Durum (2026-12-29):** iskelet ve Keycloak kurulu; prerender servisi henüz compose'da yok (bkz. [../TODO.md](../TODO.md) Faz 0 "Kalanlar"). SDK-Infrastructure-Dashboard'ın dev ortamı aynı portları kullanır — ikisi aynı anda çalışmaz.
 
 ## Çalıştırma (test / hot-reload)
 
@@ -12,7 +12,7 @@ docker compose -f docker-compose.dev.yml up
 
 - Frontend: `http://localhost:5173` (`Dockerfile.dev`, volume mount `./apps/web:/app`, `CHOKIDAR_USEPOLLING=true`; `/api/` Vite proxy'siyle backend'e)
 - Backend: `http://localhost:5247` (`Dockerfile.dev`, volume mount `./apps/src:/app`, `dotnet watch`)
-- Keycloak: `http://localhost:8081/auth` (`start-dev --import-realm`; admin konsolu `/auth/admin`)
+- Keycloak: `http://localhost:8081/auth` (`start-dev --import-realm`; admin konsolu `/auth/admin`, dev varsayılanı `admin` / `admin`). Realm kullanıcısız gelir: girişi denemek için konsolda `portfolio` realm'i → Users'tan kullanıcı ekle, sonra `/tr/private`
 - Postgres: `localhost:5432` (veritabanları: `portfolio`, `keycloak`)
 
 Kod değişiklikleri container içine mount edildiği için anında yansır, image yeniden build gerekmez. Dev'de prerender çalışmaz; Vite SPA modunda servis eder (prerender'ı denemek için "build al").
@@ -26,9 +26,9 @@ docker compose up --build
 ```
 
 - Site (nginx): `http://localhost:8080` — `/api/` → backend, `/auth/` → Keycloak, public rotalar prerender çıktısından.
-- Backend, Keycloak ve Postgres portları dışarı açılmaz.
+- Backend, Keycloak ve Postgres dışarı açılmaz; Keycloak `127.0.0.1:8081`'de yalnızca sunucunun kendisinden (admin konsolu, [KEYCLOAK.md](KEYCLOAK.md) §5 "İlk kurulum").
 - `docker-compose.yml` volume mount kullanmaz (kod image'a bake edilir); kalıcı veriler volume'da: `db-data`, `media-data`, `site-prerender`.
-- Production sırları `.env`'de zorunlu (bkz. `.env.example`); boş/örnek değerle backend açılmaz.
+- Production sırları `.env`'de zorunlu (bkz. `.env.example`); boş/örnek değerle backend ve Keycloak açılmaz.
 
 ## Tasarım → Kod Süreci
 
@@ -59,7 +59,7 @@ Realm tanımı `apps/keycloak/realm-export/portfolio-realm.json`'da (sır ve kul
 
 1. Değişikliği dev Keycloak konsolunda yap (`http://localhost:8081/auth/admin`).
 2. Realm'i dışa aktar (konsol "Partial export" veya `kc.sh export --realm portfolio`), kullanıcıları ve sırları **çıkar**, JSON'u güncelle.
-3. Doğrulamak için dev'de Keycloak'ı temiz başlat (yalnızca dev'de: `keycloak` veritabanını sıfırla) → realm JSON'dan yeniden içe aktarılır.
+3. `RealmExportTests`'i çalıştır; doğrulamak için dev'de temiz başlat (`docker compose -f docker-compose.dev.yml down -v` — dev veritabanını ve kullanıcılarını siler) → realm JSON'dan yeniden içe aktarılır.
 4. Prod'daki mevcut realm'e değişiklik **elle** (konsoldan, SSH tüneliyle) uygulanır; JSON yeniden import edilmez.
 
 Ayrıntı → [KEYCLOAK.md](KEYCLOAK.md).

@@ -2,6 +2,16 @@
 
 Proje ilerleme günlüğü. En yeni kayıt en üstte. Her task tamamlandığında buraya bir madde eklenir.
 
+## 2026-12-29 — Faz 0: Keycloak
+
+Keycloak 26.8.4 compose'a eklendi, giriş akışı frontend'den backend'e uçtan uca çalışıyor.
+- **Realm (`apps/keycloak/realm-export/portfolio-realm.json`):** kayıt kapalı, kaba kuvvet koruması, en az 12 karakter şifre, TR + EN; roller `private-viewer` / `admin`; admin'e OTP zorunlu (özel `portfolio browser` akışı). `portfolio-web`: yalnızca code + PKCE, dar kapsamlı token. Ortama göre değişenler `${…}` yer tutucusu; repoda sır/kullanıcı yok.
+- **Altyapı:** ayrı `keycloak` veritabanı (iki DB kullanıcısı birbirine kapalı), prod'da zayıf sırla açılmayan `entrypoint.sh`, nginx'te `/auth/` izin listesi (`keycloak-proxy.conf`), admin konsolu yalnızca `127.0.0.1:8081`.
+- **Frontend:** `lib/auth.ts` (`keycloak-js` lazy; token bellekte, yenilemede sessiz SSO), `silent-check-sso.html/.js`, geçici `PrivateSkeletonPage` (kullanıcı adı, roller, çıkış). Public sayfalar keycloak-js indirmez.
+- **Denemede çıkanlar:** Admin API `kc-admin-api` scope'u olmadan 401 veriyor; yerleşik `admin-cli` parolayla token verip OTP'yi atlatıyordu (kapatıldı); prod admin konsolu için master realm'e `frontendUrl` gerekiyor (KEYCLOAK.md §5 "İlk kurulum").
+- **Tasarımdan sapma:** API 401'inde yeniden login yok (sonsuz döngü riski). Keycloak sırları backend `SecretRules` yerine Keycloak container'ında denetleniyor (backend bu sırları görmesin).
+- **Doğrulama:** frontend lint/build + 44 test, backend 32 test; dev ve prod compose'da sıfırdan kurulumla 20 HTTP kontrolü (giriş, OTP, roller, reddedilen istekler, kilitlenme), nginx'te 18 kapalı yol, başsız tarayıcıda giriş/yenileme/çıkış/admin konsolu (CSP ihlali yok). Test ortamları silindi.
+
 ## 2026-12-29 — Görsel yön notu: telsiz ekranı / piksel LCD
 
 Kullanıcı isteği: tasarımlar GitHub profilindeki ([RedLighterr/RedLighterr](https://github.com/RedLighterr/RedLighterr)) telsiz ekranı görünümünde olacak. Not `TODO.md` "Faz 1 — Tasarım"a eklendi; kararlar "Tasarım kararları"na yazıldı: varsayılan tek renk (turuncu vurgu yok), light tema ters çevrilmiş LCD, başlık/menü piksel ve gövde normal font. Turuncu vurgulu ve piksel gövdeli sürümler tasarım aşamasında demo olarak da gösterilecek. Açık kalan: piksel fontun Türkçe harfleri. Kod ve `theme.css` değişmedi.

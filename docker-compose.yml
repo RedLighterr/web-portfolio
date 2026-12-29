@@ -7,13 +7,53 @@ services:
       - POSTGRES_USER=${POSTGRES_USER:-portfolio}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env for production}
       - POSTGRES_DB=${POSTGRES_DB:-portfolio}
+      - KEYCLOAK_DB_PASSWORD=${KEYCLOAK_DB_PASSWORD:?KEYCLOAK_DB_PASSWORD must be set in .env for production}
     volumes:
       - db-data:/var/lib/postgresql/data
+      # Keycloak'ın veritabanını oluşturur; yalnızca volume ilk oluşturulurken çalışır.
+      - ./apps/keycloak/db-init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-portfolio} -d ${POSTGRES_DB:-portfolio}"]
       interval: 5s
       timeout: 5s
       retries: 10
+
+  keycloak:
+    image: web-portfolio-keycloak:prod
+    restart: unless-stopped
+    build:
+      context: ./apps/keycloak
+    command: ["start", "--optimized", "--import-realm"]
+    # Ziyaretçiler yalnızca nginx'in /auth/ proxy'sinden (portfolio realm'i) erişir. Bu port sadece sunucunun
+    # kendisinden açılır: admin konsoluna SSH tüneliyle girilir (docs/KEYCLOAK.md §5).
+    ports:
+      - "127.0.0.1:8081:8080"
+    environment:
+      - KC_DB_URL=jdbc:postgresql://db:5432/keycloak
+      - KC_DB_USERNAME=keycloak
+      - KC_DB_PASSWORD=${KEYCLOAK_DB_PASSWORD:?KEYCLOAK_DB_PASSWORD must be set in .env for production}
+      # Yalnızca ilk açılışta okunur; kalıcı admin oluşturulunca geçici hesap silinir.
+      - KC_BOOTSTRAP_ADMIN_USERNAME=temp-admin
+      - KC_BOOTSTRAP_ADMIN_PASSWORD=${KC_BOOTSTRAP_ADMIN_PASSWORD:?KC_BOOTSTRAP_ADMIN_PASSWORD must be set in .env for production}
+      - KC_HOSTNAME=${PUBLIC_URL:?PUBLIC_URL must be set in .env for production}/auth
+      - KC_HOSTNAME_ADMIN=http://localhost:8081/auth
+      - KC_HOSTNAME_BACKCHANNEL_DYNAMIC=true
+      - KC_PROXY_HEADERS=xforwarded
+      # TLS önde sonlanır; compose ağı içinde http.
+      - KC_HTTP_ENABLED=true
+      # portfolio-realm.json içindeki yer tutucular (yalnızca realm ilk içe aktarılırken okunur).
+      - PORTFOLIO_WEB_ORIGIN=${PUBLIC_URL}
+      - KEYCLOAK_ADMIN_CLIENT_SECRET=${KEYCLOAK_ADMIN_CLIENT_SECRET:?KEYCLOAK_ADMIN_CLIENT_SECRET must be set in .env for production}
+    healthcheck:
+      # Image'da curl yok; yönetim portundaki (9000) hazır olma ucu bash ile okunur.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /auth/health/ready HTTP/1.0\\r\\n\\r\\n' >&3 && read -r status <&3 && [[ $$status == *' 200 '* ]]"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    depends_on:
+      db:
+        condition: service_healthy
 
   backend:
     image: web-portfolio-backend:prod
@@ -41,8 +81,10 @@ services:
       dockerfile: Dockerfile
     ports:
       - "8080:80"
+    # nginx açılırken upstream adlarını çözer: ikisi de önce başlamış olmalı.
     depends_on:
       - backend
+      - keycloak
 
 volumes:
   db-data:

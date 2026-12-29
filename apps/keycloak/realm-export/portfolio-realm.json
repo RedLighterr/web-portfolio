@@ -1,0 +1,170 @@
+{
+  "realm": "portfolio",
+  "displayName": "Muhammed Furkan Yüce",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": false,
+  "rememberMe": false,
+  "passwordPolicy": "length(12) and notUsername(undefined) and notEmail(undefined)",
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "failureFactor": 5,
+  "waitIncrementSeconds": 60,
+  "maxFailureWaitSeconds": 900,
+  "maxDeltaTimeSeconds": 43200,
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "internationalizationEnabled": true,
+  "supportedLocales": ["tr", "en"],
+  "defaultLocale": "en",
+  "roles": {
+    "realm": [
+      { "name": "private-viewer", "description": "Özel alan: detaylı CV, referanslar ve genel indirmeler" },
+      { "name": "admin", "description": "Site sahibi: tüm içerik ve admin paneli (OTP zorunlu)" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "portfolio-web",
+      "name": "Portfolio",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": false,
+      "rootUrl": "${PORTFOLIO_WEB_ORIGIN}",
+      "baseUrl": "/",
+      "redirectUris": ["${PORTFOLIO_WEB_ORIGIN}/*"],
+      "webOrigins": ["+"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "+"
+      },
+      "defaultClientScopes": ["basic", "profile", "email"],
+      "optionalClientScopes": [],
+      "protocolMappers": [
+        {
+          "name": "audience portfolio-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "portfolio-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        },
+        {
+          "name": "realm roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "claim.name": "roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "portfolio-admin-cli",
+      "name": "Portfolio backend (salt okunur kullanıcı listesi)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${KEYCLOAK_ADMIN_CLIENT_SECRET}",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": ["basic", "roles", "kc-admin-api"],
+      "optionalClientScopes": []
+    },
+    {
+      "clientId": "admin-cli",
+      "name": "Yerleşik client — kapalı (parolayla doğrudan token verip OTP'yi atlatırdı)",
+      "enabled": false,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false
+    }
+  ],
+  "scopeMappings": [{ "client": "portfolio-web", "roles": ["private-viewer", "admin"] }],
+  "clientScopeMappings": {
+    "realm-management": [{ "client": "portfolio-admin-cli", "roles": ["view-users", "query-users"] }]
+  },
+  "users": [
+    {
+      "username": "service-account-portfolio-admin-cli",
+      "enabled": true,
+      "serviceAccountClientId": "portfolio-admin-cli",
+      "clientRoles": { "realm-management": ["view-users", "query-users"] }
+    }
+  ],
+  "browserFlow": "portfolio browser",
+  "authenticationFlows": [
+    {
+      "alias": "portfolio browser",
+      "description": "Kullanıcı adı/e-posta + şifre; admin rolünde OTP zorunlu, diğerlerinde kuruluysa sorulur",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        { "authenticator": "auth-cookie", "requirement": "ALTERNATIVE", "priority": 10, "authenticatorFlow": false },
+        { "flowAlias": "portfolio forms", "requirement": "ALTERNATIVE", "priority": 20, "authenticatorFlow": true }
+      ]
+    },
+    {
+      "alias": "portfolio forms",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        { "authenticator": "auth-username-password-form", "requirement": "REQUIRED", "priority": 10, "authenticatorFlow": false },
+        { "flowAlias": "portfolio admin otp", "requirement": "CONDITIONAL", "priority": 20, "authenticatorFlow": true },
+        { "flowAlias": "portfolio user otp", "requirement": "CONDITIONAL", "priority": 30, "authenticatorFlow": true }
+      ]
+    },
+    {
+      "alias": "portfolio admin otp",
+      "description": "admin rolü: OTP zorunlu (kurulu değilse ilk girişte kurdurulur)",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        { "authenticator": "conditional-user-role", "authenticatorConfig": "is admin", "requirement": "REQUIRED", "priority": 10, "authenticatorFlow": false },
+        { "authenticator": "auth-otp-form", "requirement": "REQUIRED", "priority": 20, "authenticatorFlow": false }
+      ]
+    },
+    {
+      "alias": "portfolio user otp",
+      "description": "Diğer kullanıcılar: OTP'yi kendisi kurduysa sorulur",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        { "authenticator": "conditional-user-role", "authenticatorConfig": "is not admin", "requirement": "REQUIRED", "priority": 10, "authenticatorFlow": false },
+        { "authenticator": "conditional-user-configured", "requirement": "REQUIRED", "priority": 20, "authenticatorFlow": false },
+        { "authenticator": "auth-otp-form", "requirement": "REQUIRED", "priority": 30, "authenticatorFlow": false }
+      ]
+    }
+  ],
+  "authenticatorConfig": [
+    { "alias": "is admin", "config": { "condUserRole": "admin", "negate": "false" } },
+    { "alias": "is not admin", "config": { "condUserRole": "admin", "negate": "true" } }
+  ]
+}

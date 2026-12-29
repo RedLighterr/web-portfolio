@@ -1,10 +1,23 @@
-import { useEffect } from 'react'
+import { Suspense, lazy, useEffect } from 'react'
 import { SkeletonShell } from './components/SkeletonShell'
 import { DEFAULT_LOCALE, LocaleContext, preferredLocale } from './lib/i18n'
 import { navigateTo, useLocation } from './lib/location'
-import { localeFromPath, matchRoute, pathFor } from './lib/routes'
+import { isPrivatePage, localeFromPath, matchRoute, pathFor, type RouteMatch } from './lib/routes'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { SkeletonPage } from './pages/SkeletonPage'
+
+// Özel alan ayrı chunk'ta: public sayfalar bu kodu ve keycloak-js'i indirmez (CLAUDE.md Erişim Kuralı).
+const PrivateSkeletonPage = lazy(() => import('./pages/PrivateSkeletonPage'))
+
+function renderPage(match: RouteMatch | null) {
+  if (!match) return <NotFoundPage />
+  if (!isPrivatePage(match.page)) return <SkeletonPage match={match} />
+  return (
+    <Suspense fallback={null}>
+      <PrivateSkeletonPage match={match} />
+    </Suspense>
+  )
+}
 
 function App() {
   const { pathname } = useLocation()
@@ -25,7 +38,7 @@ function App() {
 
   return (
     <LocaleContext value={lang}>
-      <SkeletonShell match={match}>{match ? <SkeletonPage match={match} /> : <NotFoundPage />}</SkeletonShell>
+      <SkeletonShell match={match}>{renderPage(match)}</SkeletonShell>
     </LocaleContext>
   )
 }

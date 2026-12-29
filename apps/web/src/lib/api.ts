@@ -1,5 +1,6 @@
 // API her ortamda aynı origin'den, göreli `/api/` ile çağrılır: dev'de Vite proxy'si (vite.config.ts), prod'da nginx
-// backend'e iletir. Backend'de CORS yok ve gerekmez. Token ekleme (özel/admin uçları) auth katmanıyla gelecek.
+// backend'e iletir. Backend'de CORS yok ve gerekmez. Burada token yok:
+// giriş isteyen uçlar için lib/auth.ts authorizedGet (public sayfalar keycloak-js yüklemesin).
 
 export class ApiError extends Error {
   status: number

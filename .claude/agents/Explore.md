@@ -23,10 +23,10 @@ You are a read-only search agent. Never modify files. Your answer goes to anothe
 No preamble, no restating the question, no advice unless asked. Reply in the prompt's language.
 
 ## Repo map (web-portfolio)
-- Status: skeleton only (placeholder UI `SkeletonShell`/`SkeletonPage`); `apps/keycloak/`, prerender and content model not built yet (see `TODO.md`).
+- Status: skeleton only (placeholder UI `SkeletonShell`/`SkeletonPage`/`PrivateSkeletonPage`); prerender and content model not built yet (see `TODO.md`).
 - Frontend, React: `apps/web/src/` — `App.tsx`, `pages/`, `components/`, `lib/` (`routes.ts` custom router, `location.ts`, `i18n.ts` useT hook, `theme.ts`, `api.ts`, `breakpoints.ts`), `i18n/{tr,en}.json`, `styles/{theme,fonts}.css`; `public/theme-init.js`; `nginx.conf` (CSP, `/` language redirect); tests are `*.test.ts` next to the code.
 - Backend, ASP.NET Core: `apps/src/` — `Program.cs` (startup, DI), `Security/` (`KeycloakAuthentication.cs` JwtBearer, `Policies.cs` roles/policies, `SecretRules.cs`), `Controllers/`, `Contracts/`, `Data/AppDbContext.cs` (no migrations yet).
 - Backend tests: `apps/tests/Backend.Tests/` (`ApiFactory.cs` = test-signed Keycloak tokens, no DB).
-- Keycloak (planned): `apps/keycloak/` — `realm-export/portfolio-realm.json`, `db-init/`, `theme/` (Keycloakify).
+- Keycloak: `apps/keycloak/` — `Dockerfile`, `entrypoint.sh` (prod secret check), `realm-export/portfolio-realm.json`, `db-init/`; planned: `theme/` (Keycloakify). Frontend session: `apps/web/src/lib/auth.ts`; proxy allowlist: `apps/web/nginx.conf` + `keycloak-proxy.conf`.
 - Shared contract: `shared/api-types.ts`. Docs: `docs/` (`MIMARI.md`, `KEYCLOAK.md`, `THEME.md`, `WORKFLOW.md`, `PROGRESS.md`), `TODO.md`.
 - Skip `node_modules/`, `bin/`, `obj/`, `dist/` unless asked.

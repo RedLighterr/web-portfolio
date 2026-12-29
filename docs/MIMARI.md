@@ -183,7 +183,7 @@ apps/web/src/
 
 ## 9. Güvenlik özeti
 
-- CSP referanstaki gibi engelleyen modda (`default-src 'self'` …); Keycloak aynı origin'de olduğu için `connect-src`/`frame-src` `'self'` yeterli olmalı — **doğrulanacak** (keycloak-js silent check-sso iframe'i). Tek dış kaynak Cloudflare Turnstile (§7). WebGL demo dosyaları ayrı location'da kendi CSP'siyle (§6a); ana CSP'ye `'wasm-unsafe-eval'` eklenmez.
+- CSP referanstaki gibi engelleyen modda (`default-src 'self'` …); Keycloak aynı origin'de olduğu için `connect-src`/`frame-src` `'self'` yeterli (keycloak-js silent check-sso iframe'i ile doğrulandı, 2026-12-29). Tek dış kaynak Cloudflare Turnstile (§7). WebGL demo dosyaları ayrı location'da kendi CSP'siyle (§6a); ana CSP'ye `'wasm-unsafe-eval'` eklenmez.
 - Tema flash'ını önleyen `theme-init.js` harici dosya (inline değil) → `script-src 'self'` yeterli (bkz. [THEME.md](THEME.md)).
 - Token'lar yalnızca bellekte (keycloak-js); `localStorage`'a yazılmaz.
 - Production'da sırlar zorunlu; boş/örnek/kısa değerle backend açılmaz (referanstaki `SecretRules` kalıbı).

@@ -49,15 +49,11 @@ Karar verilince yukarıya tarihle taşı.
 
 ## Faz 0 — İskelet (referanstan uyarlanır, tasarım gerektirmez)
 
-Frontend ve backend iskeleti tamamlandı (2026-10-17, bkz. [docs/PROGRESS.md](docs/PROGRESS.md)). Kalanlar:
+Frontend ve backend iskeleti (2026-10-17) ve Keycloak (2026-12-29) tamamlandı (bkz. [docs/PROGRESS.md](docs/PROGRESS.md)). Kalanlar:
 
-### Keycloak (`apps/keycloak`) — sıradaki adım
-- [ ] `Dockerfile`, `realm-export/portfolio-realm.json` (realm, roller, `portfolio-web`, `portfolio-admin-cli` salt okunur servis hesabı, audience + `roles` mapper'ları, brute force, admin OTP, TR + EN locale), `db-init/01-keycloak-db.sh` (Postgres'te `keycloak` veritabanı)
-- [ ] Compose'a Keycloak servisi (dev `:8081`, `start-dev --import-realm`; prod port yok) + `.env.example`'a Keycloak sırları (`KEYCLOAK_DB_PASSWORD`, `KC_BOOTSTRAP_ADMIN_PASSWORD`) + `SecretRules`'a eklenmesi
-- [ ] nginx: `/auth/` proxy'si, `/auth/admin/` ve `/auth/realms/master/` kapalı (upstream compose'da olmadan nginx açılmaz — servisle birlikte eklenir)
-- [ ] Frontend `lib/auth.ts` (`keycloak-js`, lazy), `public/silent-check-sso.html`, `api.ts`'e token ekleme, CSP ile doğrulama
-- [ ] Gerçek Keycloak'a karşı uçtan uca deneme: token → `/api/me` (rol claim'i, audience, iç ağdan discovery — `KC_HOSTNAME_BACKCHANNEL_DYNAMIC`)
-- [ ] Keycloakify iskeleti (`apps/keycloak/theme/`), theme.css/fonts.css senkron betiği + CI `--check`, multi-stage build (Node + Maven) → `providers/`
+### Keycloak (`apps/keycloak`)
+- [ ] Keycloakify iskeleti (`apps/keycloak/theme/`), theme.css/fonts.css senkron betiği + CI `--check`, multi-stage build (Node + Maven) → `providers/` — görünümü Faz 1 tasarımına bağlı
+- [ ] `KEYCLOAK_ADMIN_CLIENT_SECRET`'ı backend'e verip `SecretRules`'a ekle — servis hesabı kullanılmaya başlayınca (Faz 3, `/admin/access`); o zamana kadar yalnızca Keycloak container'ı denetler
 
 ### Sonraki fazlara bağlı altyapı
 - [ ] nginx: `/media/`, `/demos/` (ayrı CSP + CORS), `/private-demos/` (`auth_request`), prerender `try_files` — ilgili özelliklerle (Faz 2–3)
