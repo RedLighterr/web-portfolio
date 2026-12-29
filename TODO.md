@@ -13,7 +13,7 @@ Yapılacaklar listesi / backlog. Task tamamlanınca buradan kaldır, [docs/PROGR
 - **Dil:** TR + EN (dil önekli URL'ler).
 - **İçerik:** Postgres'te, admin panelinden yönetilir.
 - **SEO:** SPA + build-time prerender (public rotalar); içerik değişince admin "Yayınla" ile yeniden prerender.
-- **Tema:** referanstaki `theme.css` yapısı aynen; marka **turuncu/amber**; fontlar referanstan farklı, daha kişisel bir set.
+- **Tema:** referanstaki `theme.css` yapısı aynen; marka **turuncu/amber** (2026-12-29'da değişti: varsayılan tek renk, bkz. "Tasarım kararları"); fontlar referanstan farklı, daha kişisel bir set.
 - **Kurallar:** commit kuralı, tasarım → Artifact onayı → kod, önce frontend, erişim kuralı (uyarlanmış) — hepsi [CLAUDE.md](CLAUDE.md)'de.
 
 ## Teknik kararlar (2026-10-17, açık kararlar turu)
@@ -29,12 +29,22 @@ Yapılacaklar listesi / backlog. Task tamamlanınca buradan kaldır, [docs/PROGR
 - **Keycloak login teması:** Keycloakify (`apps/keycloak/theme/`, theme.css senkronu) — [KEYCLOAK.md §5](docs/KEYCLOAK.md)
 - **`/` yönlendirmesi:** `lang` cookie → `Accept-Language` (Türkçe → `/tr/`, diğer → `/en/`) → varsayılan `/en/` — [MIMARI.md §3](docs/MIMARI.md)
 
+## Tasarım kararları (2026-12-29)
+
+Görsel yön: telsiz ekranı / piksel LCD (ayrıntı Faz 1 notunda).
+
+- **Vurgu rengi:** varsayılan **tek renk**, turuncu vurgu yok. Tasarım aşamasında turuncu vurgulu (işaretçi, link, aktif öğe) sürüm de demo olarak gösterilir; son söz kullanıcının.
+- **Light tema:** renkler ters çevrilir, klasik LCD gibi açık zeminde koyu nokta.
+- **Yazı:** başlık ve menüler piksel font, gövde metni (blog, CV) **normal font**. Tasarım aşamasında gövdesi de piksel fontlu sürüm demo olarak gösterilir; son söz kullanıcının.
+
 ## Açık kararlar (uygulamadan önce kullanıcıya sorulacak)
 
 Karar verilince yukarıya tarihle taşı.
 
-- [ ] Font seti (aday: Sora / Bricolage Grotesque + Inter + JetBrains Mono) — Faz 1 tasarımda
-- [ ] Marka tonunun kesin değeri (hue ≈ 25–35), logo / monogram, favicon, OG görseli — Faz 1 tasarımda
+- [ ] Font seti — Faz 1 tasarımda. Piksel font: referanstaki fontta Türkçe harflerden yalnızca `ü` var, eksikler çizilmeli ya da `latin-ext` destekli hazır piksel font seçilmeli. Gövde fontu (aday: Inter) ve kod fontu (aday: JetBrains Mono)
+- [ ] Demolardan sonra kesinleşecek: tek renk / turuncu vurgu, normal / piksel gövde — Faz 1 tasarımda
+- [ ] Turuncu vurgu seçilirse kesin tonu (hue ≈ 25–35) — Faz 1 tasarımda
+- [ ] Logo / monogram, favicon, OG görseli — Faz 1 tasarımda
 - [ ] Hosting: sunucu, alan adı, TLS sonlandırma (Caddy / Cloudflare / ortak sunucu), yedekleme — Faz 4'e ertelendi (2026-10-17)
 
 ## Faz 0 — İskelet (referanstan uyarlanır, tasarım gerektirmez)
@@ -57,7 +67,16 @@ Frontend ve backend iskeleti tamamlandı (2026-10-17, bkz. [docs/PROGRESS.md](do
 
 ## Faz 1 — Tasarım (Artifact onayı)
 
-- [ ] Görsel kimlik: marka tonu, font seti, logo/monogram, light/dark örnekleri
+> **Görsel yön (kullanıcı isteği, 2026-12-29):** tasarımlar kullanıcının GitHub profilindeki **telsiz ekranı / piksel LCD** görünümünde olacak. Referans: [RedLighterr/RedLighterr](https://github.com/RedLighterr/RedLighterr) — `assets/banner.svg` (ana örnek), `tech.svg` (liste/tablo), `email.svg` (buton); hepsini `assets/generate.mjs` üretir. Tasarıma başlamadan önce bunlara bak.
+>
+> - **Renk:** ters LCD, tek renk: koyu zemin `#1A2027`, yanan nokta `#E4EEF2`. Ara ton yok; tonlama noktalı desenle (dither). Seçili satır ters çevrilir (açık zemin, koyu yazı).
+> - **Yazı:** 5×7 piksel font; büyük başlık aynı fontun 2 katı (köşeleri yumuşatılmış).
+> - **Biçim:** her şey aynı nokta ızgarasına oturur (1 nokta = 3px); 1 noktalık düz ayırıcı çizgi, küçük köşe yuvarlaması, gölge ve gradyan yok.
+> - **Motifler:** üstte durum satırı (frekans, mod, pil), spektrum çubukları, altında akan şelale (waterfall), sinyali gösteren üçgen işaretçi, Mors koduyla isim.
+> - **Hareket:** kademeli (`steps()`), yumuşak geçiş yok; `prefers-reduced-motion` ile kapanır.
+
+- [ ] Görsel kimlik: font seti, logo/monogram, light/dark örnekleri
+- [ ] Karşılaştırma demoları (Artifact, light + dark): **vurgu** tek renk (varsayılan) ↔ turuncu vurgu; **gövde metni** normal font (varsayılan) ↔ piksel font (uzun blog/CV metniyle)
 - [ ] Public sayfa tasarımları: ana sayfa, hakkımda, projeler (liste + detay), blog (liste + yazı), iletişim, 404 — mobil + masaüstü, TR + EN
 - [ ] Özel alan tasarımı: giriş, detaylı CV, NDA proje detayı, indirmeler, "erişim yok" ekranı
 - [ ] WebGL demo oynatıcısı: kapak → "oynat", iframe, tam ekran, mobil uyarısı

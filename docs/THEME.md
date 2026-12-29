@@ -46,6 +46,8 @@ Tema çözümleme sırası: önce OS tercihi (`prefers-color-scheme`), sonra `<h
 
 ## Marka rengi — turuncu/amber
 
+> **2026-12-29:** görsel yön telsiz ekranı / piksel LCD; varsayılan **tek renk**, turuncu vurgu yalnızca tasarım aşamasında alternatif demo olarak gösterilecek. Aşağıdaki turuncu planı, o demo seçilirse geçerlidir. Bkz. [../TODO.md](../TODO.md) "Tasarım kararları".
+
 Plan (kesin ton tasarım aşamasında Artifact ile onaylanır):
 
 - `--color-primary-50 … 950`: tek ton ailesinde (hue ≈ 25–35) 11 adımlık rampa; nötr rampa hafif sıcak (referanstaki gibi düşük doygunlukta aynı ton).

@@ -2,6 +2,10 @@
 
 Proje ilerleme günlüğü. En yeni kayıt en üstte. Her task tamamlandığında buraya bir madde eklenir.
 
+## 2026-12-29 — Görsel yön notu: telsiz ekranı / piksel LCD
+
+Kullanıcı isteği: tasarımlar GitHub profilindeki ([RedLighterr/RedLighterr](https://github.com/RedLighterr/RedLighterr)) telsiz ekranı görünümünde olacak. Not `TODO.md` "Faz 1 — Tasarım"a eklendi; kararlar "Tasarım kararları"na yazıldı: varsayılan tek renk (turuncu vurgu yok), light tema ters çevrilmiş LCD, başlık/menü piksel ve gövde normal font. Turuncu vurgulu ve piksel gövdeli sürümler tasarım aşamasında demo olarak da gösterilecek. Açık kalan: piksel fontun Türkçe harfleri. Kod ve `theme.css` değişmedi.
+
 ## 2026-10-17 — Faz 0: frontend ve backend iskeleti
 
 Referans projeden (SDK-Infrastructure-Dashboard) uyarlanarak kuruldu. Keycloak servisi, prerender ve içerik modeli bu adımın dışında (TODO.md Faz 0 "Kalanlar"). Commit edilmedi.
