@@ -2,6 +2,15 @@
 
 Proje ilerleme günlüğü. En yeni kayıt en üstte. Her task tamamlandığında buraya bir madde eklenir.
 
+## 2026-12-29 — Faz 1: görsel kimlik onaylandı, public sayfa tasarımları onaylandı
+
+Kullanıcı kararı: turuncu vurgu, normal gövde fontu, logo **MF** (MFY yerine). Kararlar `TODO.md` "Tasarım kararları"nda. Public sayfa tasarımlarını da onayladı, ama koda şimdilik geçilmemesini istedi; koda hiçbir şey geçmedi.
+- [Artifact](https://claude.ai/artifact/2WrGreB9EbjLaKeJF798h3) "Site" sayfası: 8 public sayfa (ana sayfa, hakkımda, projeler, proje detayı, blog listesi, blog yazısı, iletişim, 404), her biri TR koyu / TR açık / EN açık masaüstü + TR koyu mobil = 32 ekran; ayrıca "Logo ve yazı". İlk demolar "Karşılaştırma" sayfasında duruyor.
+- Ekranlar birbirine bağlı; proje ve blog filtreleri ile iletişim formu (hata ve gönderildi halleri) çalışıyor. Mobilde menü iki sıraya kaydırılmış, beş sinyal de görünür.
+- İçerik herkese açık repolardan; bilinmeyenler köşeli parantezle boş bırakıldı (deneyim, üniversite, yıllar).
+- Betikler, linkler, piksel font harfleri ve form/filtre davranışı Node'da denendi; tarayıcıda görsel kontrol yapılmadı.
+- "MF LCD" font dosyaları (woff2) Artifact'e yüklü; adresleri ekranların `@font-face` satırlarında. Koda geçerken oradan alınır.
+
 ## 2026-12-29 — Faz 0: Keycloak
 
 Keycloak 26.8.4 compose'a eklendi, giriş akışı frontend'den backend'e uçtan uca çalışıyor.
@@ -11,6 +20,15 @@ Keycloak 26.8.4 compose'a eklendi, giriş akışı frontend'den backend'e uçtan
 - **Denemede çıkanlar:** Admin API `kc-admin-api` scope'u olmadan 401 veriyor; yerleşik `admin-cli` parolayla token verip OTP'yi atlatıyordu (kapatıldı); prod admin konsolu için master realm'e `frontendUrl` gerekiyor (KEYCLOAK.md §5 "İlk kurulum").
 - **Tasarımdan sapma:** API 401'inde yeniden login yok (sonsuz döngü riski). Keycloak sırları backend `SecretRules` yerine Keycloak container'ında denetleniyor (backend bu sırları görmesin).
 - **Doğrulama:** frontend lint/build + 44 test, backend 32 test; dev ve prod compose'da sıfırdan kurulumla 20 HTTP kontrolü (giriş, OTP, roller, reddedilen istekler, kilitlenme), nginx'te 18 kapalı yol, başsız tarayıcıda giriş/yenileme/çıkış/admin konsolu (CSP ihlali yok). Test ortamları silindi.
+
+## 2026-12-29 — Faz 1: görsel kimlik ve karşılaştırma demoları
+
+[Artifact: Portfolyo görsel kimlik demoları](https://claude.ai/artifact/2WrGreB9EbjLaKeJF798h3) — 9 ekran, hepsi TR. Koda hiçbir şey geçmedi.
+- **Vurgu:** ana sayfa, tek renk ↔ turuncu vurgu, koyu + açık. **Gövde:** aynı blog yazısı, Inter ↔ piksel font, koyu + açık. **Logo ve yazı:** MFY monogramı, site simgesi, harf örnekleri, buton/link/aktif öğe.
+- **Gezinme fikri:** menü spektrumun üstünde; her sayfa bantta kendi adını Mors koduyla gönderen bir sinyal, üçgen işaretçi seçili sayfada durur ve üstüne gelinen sayfaya kayar.
+- **Piksel font önerisi:** `generate.mjs`'teki 5×7 font web fontuna çevrildi, eksik Türkçe harfler (`ç ğ ı ö ş Ç Ğ İ Ö Ş Ü`, ayrıca `â î û`) ve noktalama aynı ızgarada çizildi; 1, 2 ve 3 kat boylar, her biri yaklaşık 3 KB woff2.
+- **Renkler:** `#1A2027` / `#E4EEF2` (13.9:1); turuncu demoda koyu `#F79A3B`, açıkta dolgu `#BF5D08`, link `#9C4F0B`.
+- Tarayıcıda görsel kontrol yapılmadı; yükseklik/genişlikler hesapla, spektrum çizimi ve harfler ayrı görüntüyle kontrol edildi. Mobil ve EN sürümleri henüz tasarlanmadı.
 
 ## 2026-12-29 — Görsel yön notu: telsiz ekranı / piksel LCD
 

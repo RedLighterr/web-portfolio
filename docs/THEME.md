@@ -46,7 +46,7 @@ Tema çözümleme sırası: önce OS tercihi (`prefers-color-scheme`), sonra `<h
 
 ## Marka rengi — turuncu/amber
 
-> **2026-12-29:** görsel yön telsiz ekranı / piksel LCD; varsayılan **tek renk**, turuncu vurgu yalnızca tasarım aşamasında alternatif demo olarak gösterilecek. Aşağıdaki turuncu planı, o demo seçilirse geçerlidir. Bkz. [../TODO.md](../TODO.md) "Tasarım kararları".
+> **2026-12-29:** görsel yön telsiz ekranı / piksel LCD; zemin ve metin **tek renk**, turuncu yalnızca vurgu (işaretçi, link, aktif öğe). Butonlar turuncu değil, metin rengiyle dolu. Onaylanan renkler ve fontlar aşağıdaki planın önüne geçer; `theme.css`'e Faz 2'de işlenecek. Bkz. [../TODO.md](../TODO.md) "Tasarım kararları".
 
 Plan (kesin ton tasarım aşamasında Artifact ile onaylanır):
 
